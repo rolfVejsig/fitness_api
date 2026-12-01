@@ -16,7 +16,7 @@ router.post('/sign_up', async (req, res) => {
     try {
 
         // Check if username or email already exists
-        const [existingUsers] = await pool.query('SELECT user_id FROM users WHERE username = ? OR email = ?',[username, email]);
+        const [existingUsers] = await pool.query('CALL get_user_id(?, ?)', [username, email]);
 
         if (existingUsers.length > 0) {return res.status(409).json({error: 'Username or email already exists'});}
 
