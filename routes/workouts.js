@@ -53,4 +53,52 @@ router.delete('/user_workout/:user_workout_id', async (req, res) => {
     }
 });
 
+router.post('/add_to_history', async (req, res) => {
+
+    try {
+        const { user_id, workout_id, reps, sets, weight, date } = req.body;
+        const [results] = await pool.query('CALL create_history_workout(?, ?, ?, ?, ?, ?)', [user_id, workout_id, reps, sets, weight, date]);
+        res.status(201).json({ message: 'Workout added to history successfully' });
+    } catch (error) {
+        console.error('Error adding workout to history:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+router.get('/history/:routine_id', async (req, res) => {
+
+    try {
+        const { routine_id } = req.params;
+        const [results] = await pool.query('CALL get_workout_history_by_routine(?)', [routine_id]);
+        res.json(results[0]);
+    } catch (error) {
+        console.error('Error fetching history:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+router.delete('/history/:history_id', async (req, res) => {
+
+    try {
+        const { history_id } = req.params;
+        const [results] = await pool.query('CALL delete_history_workout(?)', [history_id]);
+        res.json({ message: 'History workout deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting history workout:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+router.delete('/workout_history/:routine_id', async (req, res) => {
+
+    try {
+        const { routine_id } = req.params;
+        const [results] = await pool.query('CALL delete_workout_history(?)', [routine_id]);
+        res.json({ message: 'Workout history deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting workout history:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 module.exports = router;
