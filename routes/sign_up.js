@@ -7,16 +7,16 @@ const { pool } = require('../config/database');
 
 router.post('/sign_up', async (req, res) => {
 
-    const {username, email, password } = req.body;
+    const { name, username, email, password } = req.body;
 
-    if (!username || !email || !password) {
+    if (!name || !username || !email || !password) {
         return res.status(400).json({error: 'All fields are required'});
     }
 
     try {
 
         // Check if username or email already exists
-        const [existingUsers] = await pool.query('CALL get_user_id(?, ?)', [username, email]);
+        const [existingUsers] = await pool.query('SELECT user_id FROM users WHERE username = ? OR email = ?',[username, email]);
 
         if (existingUsers.length > 0) {return res.status(409).json({error: 'Username or email already exists'});}
 

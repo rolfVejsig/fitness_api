@@ -1,11 +1,10 @@
-
 const express = require('express');
 
 const app = express();
 const PORT = 3000;
 const loginRoutes = require('./routes/login');
 const signUpRoutes = require('./routes/sign_up');
-const userRoutes = require('./routes/user');
+const userRoutes = require('./routes/users');
 const routinesRoutes = require('./routes/routines');
 const workoutsRoutes = require('./routes/workouts');
 
