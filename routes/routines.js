@@ -238,7 +238,7 @@ router.delete('/delete_routine/:routine_id', async (req, res) => {
             [req.params.routine_id]
         );
         await connection.query(
-            'DELETE FROM workout_history WHERE routine_id = ?',
+            'UPDATE workout_history SET routine_id = NULL WHERE routine_id = ?',
             [req.params.routine_id]
         );
         await connection.query(
