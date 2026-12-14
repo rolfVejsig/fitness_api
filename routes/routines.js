@@ -28,11 +28,16 @@ function isValidRoutine(name, exercises) {
 }
 
 async function getRoutineExercises(queryable, routineId) {
-    const [resultSets] = await queryable.query(
-        'CALL get_user_workouts_by_routine(?)',
+    const [exercises] = await queryable.query(
+        `SELECT user_workouts.user_workout_id, user_workouts.workout_id,
+                workouts.workout_name, workouts.muscle_group,
+                user_workouts.reps, user_workouts.sets, user_workouts.weight
+         FROM user_workouts
+         JOIN workouts ON workouts.workout_id = user_workouts.workout_id
+         WHERE user_workouts.routine_id = ?
+         ORDER BY user_workouts.user_workout_id`,
         [routineId]
     );
-    const exercises = resultSets[0] || [];
 
     return Promise.all(exercises.map(async (exercise) => {
         const [sets] = await queryable.query(
@@ -50,6 +55,7 @@ async function getRoutineExercises(queryable, routineId) {
             }));
 
         return {
+            user_workout_id: exercise.user_workout_id,
             workout_id: exercise.workout_id,
             name: exercise.workout_name,
             muscle_group: exercise.muscle_group,

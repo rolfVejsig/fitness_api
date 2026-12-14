@@ -1,5 +1,6 @@
 USE fitness_db;
 
+DROP TABLE IF EXISTS user_goals;
 DROP TABLE IF EXISTS daily_steps;
 DROP TABLE IF EXISTS workout_session_sets;
 DROP TABLE IF EXISTS workout_sessions;
@@ -135,6 +136,14 @@ CREATE TABLE IF NOT EXISTS daily_steps (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, step_date),
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_goals (
+    user_id INT PRIMARY KEY,
+    weekly_workout_goal INT NULL,
+    daily_step_goal INT NULL,
     FOREIGN KEY (user_id) REFERENCES users (user_id)
         ON DELETE CASCADE
 );
