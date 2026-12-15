@@ -270,6 +270,36 @@ router.post('/workout_sessions/:session_id/finish', async (req, res) => {
     }
 });
 
+router.delete('/workout_sessions/:session_id', async (req, res) => {
+    const { session_id: sessionId } = req.params;
+    const { user_id: userId } = req.query;
+    if (!isUserId(sessionId) || !isUserId(userId)) {
+        return res.status(400).json({ error: 'A valid session ID and user ID are required.' });
+    }
+
+    try {
+        const [result] = await pool.query(
+            'DELETE FROM workout_sessions WHERE session_id = ? AND user_id = ? AND completed_at IS NULL',
+            [sessionId, userId]
+        );
+        if (result.affectedRows === 1) {
+            return res.json({ message: 'Workout session cancelled.' });
+        }
+
+        const [sessions] = await pool.query(
+            'SELECT completed_at FROM workout_sessions WHERE session_id = ? AND user_id = ?',
+            [sessionId, userId]
+        );
+        if (sessions.length === 0) {
+            return res.status(404).json({ error: 'Workout session not found.' });
+        }
+        return res.status(409).json({ error: 'A completed workout cannot be cancelled.' });
+    } catch (error) {
+        console.error('Error cancelling workout session:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 router.get('/workout_stats/:user_id', async (req, res) => {
     try {
         const [totals] = await pool.query(

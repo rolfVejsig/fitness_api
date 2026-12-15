@@ -5,12 +5,29 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const { pool } = require('../config/database');
 
+function hasStrongPassword(password) {
+    return typeof password === 'string'
+        && password.length >= 8
+        && /[A-Z]/.test(password)
+        && /[a-z]/.test(password)
+        && /\d/.test(password)
+        && /[^A-Za-z0-9\s]/.test(password);
+}
+
 router.post('/sign_up', async (req, res) => {
 
     const { name, username, email, password } = req.body;
 
     if (!name || !username || !email || !password) {
         return res.status(400).json({error: 'All fields are required'});
+    }
+    if (typeof username !== 'string' || /\s/.test(username)) {
+        return res.status(400).json({ error: 'Username cannot contain spaces.' });
+    }
+    if (!hasStrongPassword(password)) {
+        return res.status(400).json({
+            error: 'Password must be at least 8 characters and include uppercase and lowercase letters, a number, and a symbol.'
+        });
     }
 
     try {
